@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>drishya — Knowledge Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="../assets/icons/icon32.png" alt="drishya" class="brand-icon" width="24" height="24" />
+          <div>
+            <div class="brand-name">drishya</div>
+            <div class="brand-sub">Second Brain</div>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-action">
+        <button id="new-resource-btn" class="btn-primary btn-full" type="button">
+          <svg class="icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>New Note / Link</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <button class="nav-item active" type="button" data-view="all">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+                <rect x="9" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              <span>All Resources</span>
+            </span>
+            <span id="count-all" class="nav-badge">0</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="favorites">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.2L9.79 5.83L13.8 6.41L10.9 9.24L11.58 13.23L8 11.35L4.42 13.23L5.1 9.24L2.2 6.41L6.21 5.83L8 2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              </svg>
+              <span>Favorites</span>
+            </span>
+            <span id="count-favorites" class="nav-badge">0</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="recent">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 4.8V8.2L10.2 9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <span>Recently Added</span>
+            </span>
+            <span id="count-recent" class="nav-badge">0</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="tags">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 7.7V3.5C2.5 2.95 2.95 2.5 3.5 2.5H7.7L13.2 8C13.6 8.4 13.6 9.03 13.2 9.42L9.42 13.2C9.03 13.6 8.4 13.6 8 13.2L2.5 7.7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="5.4" cy="5.4" r="0.8" fill="currentColor"/>
+              </svg>
+              <span>Tags</span>
+            </span>
+            <span id="count-tags" class="nav-badge">0</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="settings">
+            <span class="nav-item-left">
+              <svg class="nav-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 2.2V3.6M8 12.4V13.8M2.2 8H3.6M12.4 8H13.8M3.9 3.9L4.9 4.9M11.1 11.1L12.1 12.1M12.1 3.9L11.1 4.9M4.9 11.1L3.9 12.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <span>Settings</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="sidebar-section-header">
+          <span>Quick Tag Filters</span>
+        </div>
+        <div id="sidebar-tags-list" class="sidebar-tags"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="storage-pill" id="sidebar-storage-info">Local Vault</span>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="main-header">
+        <div class="header-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="view-heading" class="view-heading">All Resources</h1>
+            <p id="view-subheading" class="view-subheading">0 total saved resources</p>
+          </div>
+        </div>
+
+        <div id="search-container" class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7.2" cy="7.2" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M10.6 10.6L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <label class="sr-only" for="search-input">Search knowledge vault</label>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search titles, URLs, highlights, notes, tags... ( / )"
+          />
+          <button id="clear-search-btn" class="search-clear hidden" type="button" aria-label="Clear search">×</button>
+        </div>
+      </header>
+
+      <!-- Library View (All / Favorites / Recent / Tag Filtered) -->
+      <section id="library-view" class="content-section">
+        <!-- Toolbar: Tag Filter Pills + Sort -->
+        <div class="toolbar">
+          <div id="tag-filter-bar" class="tag-filter-bar" role="group" aria-label="Filter by tag"></div>
+
+          <div class="sort-control">
+            <label class="sort-label" for="sort-select">Sort</label>
+            <select id="sort-select" class="sort-select">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="updated">Recently updated</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="favorites">Favorites first</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Results summary -->
+        <div id="results-meta" class="results-meta hidden"></div>
+
+        <!-- Resource Cards Grid -->
+        <div id="resources-grid" class="resources-grid"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V20L12 15.8L5 20V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 id="empty-title" class="empty-title">Your knowledge vault is empty</h2>
+          <p id="empty-desc" class="empty-desc">
+            Click the drishya extension icon on any webpage, right-click selected text to save highlights, or create a new note here.
+          </p>
+          <div class="empty-actions">
+            <button id="empty-new-btn" class="btn-primary" type="button">Create first note</button>
+            <button id="empty-reset-btn" class="btn-secondary hidden" type="button">Clear filters</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tags Directory View -->
+      <section id="tags-view" class="content-section hidden">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Organize with Tags</h2>
+              <p class="panel-desc">Click any tag to view its resources, or create new tags for your vault.</p>
+            </div>
+            <div class="inline-form">
+              <label class="sr-only" for="tags-view-new-input">New tag name</label>
+              <input
+                id="tags-view-new-input"
+                class="text-input"
+                type="text"
+                placeholder="New tag name..."
+                maxlength="32"
+              />
+              <button id="tags-view-add-btn" class="btn-primary" type="button">Add Tag</button>
+            </div>
+          </div>
+          <div id="tags-directory-grid" class="tags-directory-grid"></div>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="settings-view" class="content-section hidden">
+        <div class="settings-stack">
+          <!-- Preferences -->
+          <div class="panel-card">
+            <h2 class="panel-title">Preferences</h2>
+            <p class="panel-desc">Customize how drishya behaves on this device.</p>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Confirm before deleting</div>
+                <div class="setting-help">Ask for confirmation before permanently removing a saved resource.</div>
+              </div>
+              <label class="switch">
+                <input id="setting-confirm-delete" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Default sort order</div>
+                <div class="setting-help">Choose how resources are ordered when opening the dashboard.</div>
+              </div>
+              <select id="setting-default-sort" class="sort-select">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="updated">Recently updated</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="favorites">Favorites first</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Backup & Local Storage -->
+          <div class="panel-card">
+            <h2 class="panel-title">Local Storage &amp; Backup</h2>
+            <p class="panel-desc">
+              All data is stored privately inside <code>chrome.storage.local</code> on your browser.
+              Current usage: <strong id="storage-usage-text">0 KB</strong>.
+            </p>
+
+            <div class="backup-actions">
+              <button id="export-json-btn" class="btn-secondary" type="button">Export Vault (JSON)</button>
+              <label class="btn-secondary file-btn" for="import-json-input">
+                Import Backup (JSON)
+                <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="panel-card danger-card">
+            <h2 class="panel-title">Danger Zone</h2>
+            <p class="panel-desc">Permanently erase all saved resources and reset tags to defaults.</p>
+            <div class="danger-actions">
+              <button id="clear-all-btn" class="btn-danger" type="button">Clear All Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Resource Detail / Edit / Create Modal -->
+  <div id="resource-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-card">
+      <header class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modal-domain-badge" class="domain-pill">note</span>
+          <h2 id="modal-heading" class="modal-heading">Edit Resource</h2>
+        </div>
+        <div class="modal-header-actions">
+          <span id="modal-save-status" class="autosave-status"></span>
+          <button id="modal-favorite-btn" class="icon-btn" type="button" aria-pressed="false" title="Toggle favorite">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.75L12.24 7.29L17.25 8.02L13.62 11.55L14.48 16.54L10 14.18L5.52 16.54L6.38 11.55L2.75 8.02L7.76 7.29L10 2.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close modal">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="modal-body">
+        <div class="form-field">
+          <label class="field-label" for="modal-title-input">Title</label>
+          <input id="modal-title-input" class="text-input" type="text" placeholder="Resource title" maxlength="240" />
+        </div>
+
+        <div class="form-field">
+          <div class="field-row">
+            <label class="field-label" for="modal-url-input">URL</label>
+            <a id="modal-open-link" class="external-link hidden" href="#" target="_blank" rel="noopener noreferrer">
+              Open page ↗
+            </a>
+          </div>
+          <input id="modal-url-input" class="text-input" type="url" placeholder="https://example.com (optional for notes)" />
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="modal-highlight-input">Highlighted Text</label>
+          <textarea
+            id="modal-highlight-input"
+            class="textarea-input highlight-textarea"
+            rows="3"
+            placeholder="Saved highlight or excerpt (optional)..."
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <div class="field-row">
+            <label class="field-label" for="modal-notes-input">Personal Notes</label>
+            <span class="field-hint">Save your edits explicitly</span>
+          </div>
+          <textarea
+            id="modal-notes-input"
+            class="textarea-input"
+            rows="5"
+            placeholder="Write your thoughts, summary, or takeaways..."
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <span class="field-label">Tags</span>
+          <div id="modal-tags-list" class="tags-picker"></div>
+          <div class="inline-form">
+            <label class="sr-only" for="modal-custom-tag-input">Add tag</label>
+            <input
+              id="modal-custom-tag-input"
+              class="text-input"
+              type="text"
+              placeholder="Add custom tag..."
+              maxlength="32"
+            />
+            <button id="modal-add-tag-btn" class="btn-secondary" type="button">Add</button>
+          </div>
+        </div>
+
+        <div id="modal-timestamps" class="modal-timestamps"></div>
+      </div>
+
+      <footer class="modal-footer">
+        <button id="modal-delete-btn" class="btn-danger-ghost" type="button">Delete</button>
+        <div class="modal-footer-right">
+          <button id="modal-cancel-btn" class="btn-secondary" type="button">Close</button>
+          <button id="modal-save-btn" class="btn-primary" type="button">Save Changes</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-body">
+        <h2 id="confirm-title" class="confirm-title">Confirm Action</h2>
+        <p id="confirm-message" class="confirm-message"></p>
+      </div>
+      <footer class="modal-footer">
+        <button id="confirm-cancel-btn" class="btn-secondary" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="btn-danger" type="button">Confirm</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
