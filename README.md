@@ -1,6 +1,6 @@
-# drishya — Second Brain
+# Stash— Second Brain
 
-drishya is a local-first Chrome extension for saving webpages, selected text, and personal notes. It uses Manifest V3 and vanilla JavaScript; all vault data stays in `chrome.storage.local` and is never sent to a server.
+Stash is a local-first Chrome extension for saving webpages, selected text, and personal notes. It uses Manifest V3 and vanilla JavaScript; all vault data stays in `chrome.storage.local` and is never sent to a server.
 
 ## Install in Chrome
 
